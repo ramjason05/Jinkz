@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="../styles.css">
     <link href="https://cdn.boxicons.com/3.0.8/fonts/basic/boxicons.min.css" rel="stylesheet">
     <title>Jinkz</title>
 </head>
@@ -60,7 +60,9 @@
 <div class="main-content">
     <div class="container">
         <h1 class="logo">Welcome to Jinkz!!!</h2>
-        <span class="text">The One in all music application, your local radios, your local music, your local vibes</span>
+        <span class="text">
+            The One in all music application, your local radios, your local music, your local vibes
+        </span>
     </div>
     <div class="main-box-border">
         <img src="/photos/purple-record.png" class="img-border" alt="record-img" id="record">
@@ -71,6 +73,7 @@
     </div>
 </body>
 <div class ="Musik_Recc">
+    <button style="width:150px; color:blue" id="recc">Reccomend!</button>
 </div>
 <div class="Listen">
 
@@ -86,6 +89,13 @@
     btn.onclick = function () {
         sidebar.classList.toggle('active');
     };
+
+    let recc = document.querySelector('#recc');
+    recc.onclick = function () {
+        window.location.href = "recc.html";
+    }
+    
+
 </script>
 
 </html>

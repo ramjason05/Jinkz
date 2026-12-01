@@ -25,6 +25,12 @@ HTTPS REQUEST
 Errors:
    404 unknown track_id / session_id
    422 invalid body ( weights, history track_ids)
+
+Uvicorn Settings:
+         uvicorn main:app --host (who can reach it) --port (which DOOR)
+         ports = 1024 and up
+         hosts = 127.0.0.1 =your PC only / 0.0.0.0 = any PC on your laptop
+
 """
 
 from contextlib import asynccontextmanager
@@ -67,7 +73,7 @@ async def lifespan(app:FastAPI):
         #retrain KM and save another joblib.model
         state.km  = rec.fit_model(state.X_scaled)
         rec.save_artifacts(state.km, state.scalar, state.df)
-    state.pca_coords = rec.compute_pca(state.X_sclaed)
+    state.pca_coords = rec.compute_pca(state.X_scaled)
     yield
     #after the server ends, it runs yield
 
@@ -101,9 +107,9 @@ class ReccomendRequest(BaseModel):
 
 #Routes
 @app.get("/songs")
-def search_songs(q: str = Query(...,min_length = 1), limit: int = Query(20, ge=1, le=100)):
+def search_songs(q: str = Query(...,min_length = 1), limit: int = Query(20, ge=1, le=100)): #... = required but there is no default value
     """
-    Searches tracks by name or artists(CASE SENSITIVE)
+    Searches tracks by name or artists
 
     returns a list 
     Example:
@@ -117,16 +123,16 @@ def search_songs(q: str = Query(...,min_length = 1), limit: int = Query(20, ge=1
         }
 
     """
-    q.lower()
+    q = q.lower()
     mask = (
-        state.df["track_name".str.lower().str.contains(q, regex= False, na= False)
-                 | state.df["artists"].str.lower().str.conatins(q, regex=False, na=False)]
+        state.df["track_name"].str.lower().str.contains(q, regex= False, na= False)
+                 | state.df["artists"].str.lower().str.contains(q, regex=False, na=False)
     )
     cols = ["track_id", "track_name", "artists"] + rec.CLUSTER_FEATURES + rec.THEORY_FEATURES
     hits = state.df[mask].head(limit)[cols].copy()
     hits["key_name"] = hits["key"].map(rec.key_mapping)
     hits["mood"] = hits["mode"].map({1:"major", 0:"minor"}) # maps finction to every item in a list
-    return hits.to_dict("records")
+    return hits.to_dict("records") # converts to json format
 @app.post("/profile")
 def build_profile(body: ProfileRequest):
     """
@@ -146,7 +152,7 @@ def build_profile(body: ProfileRequest):
         }
     """
     profile = rec.listener_profile(
-        history = body.histroy,
+        history = body.history,
         df = state.df,
         scalar = state.scalar,
         recency_decay = body.recency_decay,
@@ -168,8 +174,8 @@ def build_profile(body: ProfileRequest):
         "top_keys": [rec.key_mapping[k] for k, _ in profile["preferred_keys"].most_common(3)],
     }
 
-app.post("/reccomend")
-def reccomend_songs(body: ReccomendRequest):
+@app.post("/reccomend")
+def recommend_songs(body: ReccomendRequest):
     """
     Reccomend songs comapred to tracks_id 
     If session_id is given then taken into account
@@ -206,7 +212,7 @@ def reccomend_songs(body: ReccomendRequest):
     recs_df = rec.recc( 
         song_index = idx,
         df = state.df,
-        X_scaled = state.X_sclaed,
+        X_scaled = state.X_scaled,
         km = state.km,
         profile = profile,
         top_n = body.top_n,
@@ -226,31 +232,31 @@ def reccomend_songs(body: ReccomendRequest):
     }
 
 
-app.get("/clusters")
-#Query is FastAPI function = that collects parameters from the URL Query String
-#Example: GET /clusters?max_points= 500&cluster_id= 7
-#                          ^                       ^     = functions arguments
-"""
-    Scatter Plot Data: Each song's 2D pos(PCA) and K Means cluster
-
-    no cluster_id --> random sample of max_points songs
-    with cluster_id --> returns every song in that cluster
-
-    returns list:
-      {"track_id": "...", "track_name": "...", "artists": "...",
-         "cluster": 7, "x": 1.2345, "y": -0.5678}
-"""
+@app.get("/clusters")
 def clusters(max_points: int = Query(3000, ge=100, le=20000), cluster_id: int | None = Query(None, ge=0)):
+   #Query is FastAPI function = that collects parameters from the URL Query String
+   #Example: GET /clusters?max_points= 500&cluster_id= 7
+   #                          ^                       ^     = functions arguments
+   """
+      Scatter Plot Data: Each song's 2D pos(PCA) and K Means cluster
+
+      no cluster_id --> random sample of max_points songs
+      with cluster_id --> returns every song in that cluster
+
+      returns list:
+         {"track_id": "...", "track_name": "...", "artists": "...",
+            "cluster": 7, "x": 1.2345, "y": -0.5678}
+   """
    if cluster_id is not None:
          idx = np.where(state.km.labels_ == cluster_id)[0]
    else:
-      idx = np.arrange(len(state.df))
+      idx = np.arange(len(state.df))
       if len(idx) > max_points:
             idx = np.random.default_rng(42).choice(idx, max_points, replace = False) # NumPY functions
             #default_rng = random number generator with 42 as the seed
             #choice  = randomly chooses max_points from idx 
             #replace = False no item can be choosen twice
-   out = state.df.iloc[idx]["track_id", "track_name", "artists"].copy()
+   out = state.df.iloc[idx][["track_id", "track_name", "artists"]].copy()
    out["cluster"] = state.km.labels_[idx]
    out["x"] = state.pca_coords[idx, 0].round(4)
    out["y"] = state.pca_coords[idx,1].round(4)

@@ -85,7 +85,7 @@ TIME_SIG_PERSONALITY = {
 
 N_CLUSTERS = 20
 MODEL_PATH = "model.joblib" #converts your trained python object into binary file, instead of re-training every time it is called, trianed for large numpy arrays
-DATA_PATH = "datasets/kaggle_dataset.csv"
+DATA_PATH = "datasets/cleaned_kaggle.csv"
 
 def load_data(path:str = DATA_PATH) -> pd.DataFrame:
     """
