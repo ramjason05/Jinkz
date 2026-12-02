@@ -9,7 +9,7 @@ export default function Home() {
     const navigate = useNavigate(); 
     return (
         <>
-        <div className="container">
+        <div className="container anim">
           <h1 className="logo">Welcome to Jinkz!!!</h1>
           <span className="text">
             The One in all music application, your local radios, your local music, your local vibes
@@ -24,11 +24,13 @@ export default function Home() {
             <h3 className="text">Find your Local Bands Here</h3>
             <span className="text">Find what Fits You </span>
         </div>
-        <div className ="Musik_Recc">
-            <button style={{width: '150px', color: 'blue', marginTop: '50px'}} onClick={() => navigate("/recc")}>
-                Reccomend!
-            </button>
+        <div className ="grid anim">
+            <img className="anim" src="/photos/img2.png"></img>
+            <img className="anim" src="/photos/img3.png"></img>
         </div>
+        <div className="grid anim">
+        </div>
+        
         </>
     )
 }

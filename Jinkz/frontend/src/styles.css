@@ -4,12 +4,13 @@
     box-sizing:border-box;
     font-family:sans-serif;
 }
+
 body {
         background-color:#030935;
 }
 
 .sidebar {
-    position:absolute;
+    position:fixed;
     top:0;
     left:0;
     height:100vh;
@@ -17,17 +18,17 @@ body {
     background-color: rgba(0,0,0,0.9);
     padding: 0.4rem 0.8rem;
     transition: all 0.5s ease;
+    z-index: 100;
 
 }
 .sidebar .top {
-    margin-bottom: 40px;
     display:flex;
     margin-bottom: 20px;
 }
 .sidebar i {
     min-width:60px; 
     text-align:center;
-    font-size:1.4 rem;
+    font-size: 1.4rem;
     line-height:50px;
 }
 
@@ -39,7 +40,7 @@ body {
 .sidebar.active { 
     width :150px;
 }
-.sidebar:not(.active) .va-item {
+.sidebar:not(.active) .nav-item {
     display:none;
 }
 
@@ -88,7 +89,7 @@ body {
 
 .main-content { 
     position:relative;
-    background: linear-gradient(158deg,rgba(3,3,6,1) 39%, rgba(92,190,255, 1) 100%);
+    background: linear-gradient(158deg,rgba(3,3,6,1) 39%, rgb(8, 53, 83) 100%);
     min-height:100vh;
     top:0;
     left:80px;
@@ -115,7 +116,7 @@ body {
     justify-content:center;
     border-radius:35px;
     background-color:black;
-    min-height: 250px;
+    min-height:250px;
     box-shadow: 0 20px 20px 0 rgba(10,7,3, 0.7)
 }
 .img-border {
@@ -133,4 +134,44 @@ body {
         transform:rotate(360deg);
 
     }
+}
+@keyframes appear {
+    from {
+        opacity:0;
+        scale:0.5;
+    }
+    to {
+        opacity:1;
+        scale:1
+    }
+}
+
+.grid {
+    display:flex;
+    gap: 10px;
+
+    height: 300px;
+    width: 100%;
+    margin: 1.5rem 0;
+    padding: 30px;
+
+    border-radius: 30px;
+    background-color: rgba(0,0,0);
+    box-shadow: 0 20px 20px 0 rgba(10,7,3, 0.7);
+}
+.grid img {
+    flex: 1;
+    min-width: 0;
+    width:100%;
+    height:100%;
+    object-fit: cover;
+    border-radius: 10px;
+}
+.grid img:first-child {object-position: center 80%;}
+.grid img:last-child { object-position: center 20%;}
+
+.anim {
+    animation: appear linear;
+    animation-timeline: view();
+    animation-range: entry 0;
 }

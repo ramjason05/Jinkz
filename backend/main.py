@@ -174,7 +174,7 @@ def build_profile(body: ProfileRequest):
         "top_keys": [rec.key_mapping[k] for k, _ in profile["preferred_keys"].most_common(3)],
     }
 
-@app.post("/reccomend")
+@app.post("/recommend")
 def recommend_songs(body: ReccomendRequest):
     """
     Reccomend songs comapred to tracks_id 
